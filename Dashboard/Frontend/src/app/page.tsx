@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -78,7 +79,15 @@ export default function Home() {
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-6 p-8">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">AutoStrike — Dashboard</h1>
+        <div className="flex items-center gap-3">
+          <Image src="/logo.svg" alt="" width={40} height={40} priority />
+          <h1 className="text-2xl font-semibold">
+            Auto<span className="text-primary">Strike</span>
+            <span className="ml-2 text-base font-normal text-muted-foreground">
+              Dashboard
+            </span>
+          </h1>
+        </div>
         <ConnectionBadge status={status} />
       </div>
 
@@ -114,7 +123,15 @@ export default function Home() {
                 className="cursor-pointer"
                 data-state={scenario.id === selectedId ? "selected" : undefined}
               >
-                <TableCell>{scenario.name}</TableCell>
+                <TableCell>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(scenario.id)}
+                    className="rounded-sm text-left font-medium outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {scenario.name}
+                  </button>
+                </TableCell>
                 <TableCell>{describeTargets(scenario)}</TableCell>
                 <TableCell>
                   <Badge variant={STATUS_VARIANT[scenario.status]}>

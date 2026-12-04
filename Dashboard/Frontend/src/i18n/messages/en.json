@@ -1,0 +1,66 @@
+{
+  "header": {
+    "connection": {
+      "connected": "Back-end connected",
+      "connecting": "Connecting…",
+      "disconnected": "Back-end disconnected"
+    },
+    "toggleTheme": "Toggle light or dark theme",
+    "switchLocale": "Passer en français"
+  },
+  "status": {
+    "CREATED": "Created",
+    "RUNNING": "Running",
+    "SUCCESS": "Success",
+    "FAILED": "Failed"
+  },
+  "scenarios": {
+    "title": "Scenarios",
+    "name": "Name",
+    "targets": "Targets",
+    "status": "Status",
+    "updatedAt": "Updated",
+    "empty": "No scenario yet. Launch one above.",
+    "targetSummary": "{count, plural, one {# host} other {# hosts}}{production, plural, =0 {} other {, # in production}}",
+    "noSelection": "The 5 flaws to fix first will show here once a scenario has results."
+  },
+  "launch": {
+    "title": "Launch a scenario",
+    "loading": "Loading scenarios…",
+    "templatesError": "Could not load the available scenarios: the back-end is unreachable.",
+    "template": "Scenario",
+    "name": "Name (optional)",
+    "hosts": "Target hosts",
+    "host": "Host {index}",
+    "hostPlaceholder": "10.0.0.12 or srv-web.local",
+    "criticality": "Criticality of host {index}",
+    "PRODUCTION": "Production",
+    "TEST": "Test",
+    "removeHost": "Remove host {index}",
+    "addHost": "Add a host",
+    "submit": "Launch scenario",
+    "submitting": "Launching…",
+    "error": {
+      "network": "Could not reach the back-end.",
+      "400": "Request rejected: check the scenario and the target hosts.",
+      "503": "The message broker is unreachable: the scenario is saved as failed.",
+      "other": "Back-end error (HTTP {status})."
+    }
+  },
+  "priority": {
+    "title": "Fix first",
+    "loadError": "Could not load the results.",
+    "empty": "No results for this scenario yet.",
+    "nothingToFix": "No attack succeeded unseen by the defense: nothing to fix first.",
+    "details": "Details: {count, plural, one {# other result} other {# other results}}",
+    "host": "Host",
+    "technique": "Technique",
+    "verdict": "Verdict",
+    "verdicts": {
+      "notRun": "Failed / not run",
+      "unknown": "Detection to check",
+      "detected": "Seen by the defense",
+      "invisible": "Succeeded unseen"
+    }
+  }
+}

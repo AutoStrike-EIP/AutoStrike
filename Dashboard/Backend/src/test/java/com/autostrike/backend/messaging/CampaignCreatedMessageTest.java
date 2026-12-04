@@ -40,13 +40,15 @@ class CampaignCreatedMessageTest {
         .isEqualTo("PRODUCTION");
 
     JsonNode tasks = body.get("tasks");
-    assertThat(tasks.size()).isEqualTo(3);
+    assertThat(tasks.size()).isEqualTo(4);
     assertThat(tasks.get(0).get("technique").asString()).isEqualTo("T1087.001");
     assertThat(tasks.get(0).get("action").asString()).isEqualTo("list_local_accounts");
     assertThat(tasks.get(0).has("depends_on")).isFalse();
     assertThat(tasks.get(0).has("cleanup")).isFalse();
     assertThat(tasks.get(1).get("depends_on").asInt()).isEqualTo(1);
+    assertThat(tasks.get(2).get("technique").asString()).isEqualTo("T1078");
     assertThat(tasks.get(2).get("depends_on").asInt()).isEqualTo(2);
-    assertThat(tasks.get(2).get("cleanup").asBoolean()).isTrue();
+    assertThat(tasks.get(3).get("depends_on").asInt()).isEqualTo(3);
+    assertThat(tasks.get(3).get("cleanup").asBoolean()).isTrue();
   }
 }

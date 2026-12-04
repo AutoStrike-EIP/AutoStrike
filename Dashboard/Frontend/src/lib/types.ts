@@ -59,3 +59,19 @@ export interface ScenarioStatusEvent {
 export type BackendSocketEvent = ScenarioStatusEvent;
 
 export type ConnectionStatus = "connecting" | "connected" | "disconnected";
+
+export type ExecutionStatus = "SUCCESS" | "FAILED" | "BLOCKED" | "TIMEOUT";
+
+/** Résultat d'une étape sur un hôte (`GET /scenarios/{id}/findings`). */
+export interface Finding {
+  stepOrder: number;
+  technique: string;
+  tactic: string;
+  host: string;
+  executionStatus: ExecutionStatus;
+  /** `null` : le SIEM n'a pas pu être interrogé, détection inconnue. */
+  detected: boolean | null;
+  /** Rang dans la liste priorisée (1 à 5) ; `null` hors liste. */
+  priorityRank: number | null;
+  executedAt: string;
+}

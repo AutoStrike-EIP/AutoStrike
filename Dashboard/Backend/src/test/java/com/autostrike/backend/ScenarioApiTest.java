@@ -8,6 +8,8 @@ import static org.mockito.Mockito.verify;
 import com.autostrike.backend.campaign.Campaign;
 import com.autostrike.backend.campaign.CampaignRepository;
 import com.autostrike.backend.config.RabbitConfig;
+import com.autostrike.backend.finding.Finding;
+import com.autostrike.backend.finding.FindingRepository;
 import com.autostrike.backend.messaging.BackendNotificationsListener;
 import com.autostrike.backend.messaging.CampaignEventPublisher;
 import com.autostrike.backend.scenario.ScenarioTemplate;
@@ -17,6 +19,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletionStage;
@@ -46,6 +49,7 @@ class ScenarioApiTest {
   int port;
 
   @Autowired CampaignRepository repository;
+  @Autowired FindingRepository findingRepository;
   @Autowired BackendNotificationsListener listener;
   @Autowired JsonMapper jsonMapper;
   @MockitoBean CampaignEventPublisher publisher;
@@ -55,6 +59,7 @@ class ScenarioApiTest {
 
   @BeforeEach
   void cleanDatabase() {
+    findingRepository.deleteAll();
     repository.deleteAll();
   }
 
@@ -158,6 +163,34 @@ class ScenarioApiTest {
   }
 
   @Test
+  void getFindingsListsThePrioritizedLinesFirst() throws Exception {
+    String id = jsonMapper.readTree(launch("with findings").body()).get("id").asString();
+    UUID campaignId = UUID.fromString(id);
+    Instant now = Instant.now();
+    findingRepository.save(
+        new Finding(campaignId, 1, "T1087.001", "Discovery", "h2", "SUCCESS", true, null, now));
+    findingRepository.save(
+        new Finding(campaignId, 3, "T1078", "Credential Access", "h3", "SUCCESS", false, 2, now));
+    findingRepository.save(
+        new Finding(campaignId, 3, "T1078", "Credential Access", "h1", "SUCCESS", false, 1, now));
+    findingRepository.save(
+        new Finding(campaignId, 1, "T1087.001", "Discovery", "h1", "SUCCESS", null, null, now));
+
+    HttpResponse<String> response = get("/scenarios/" + id + "/findings");
+
+    assertThat(response.statusCode()).isEqualTo(200);
+    JsonNode body = jsonMapper.readTree(response.body());
+    assertThat(body.size()).isEqualTo(4);
+    assertThat(body.get(0).get("host").asString()).isEqualTo("h1");
+    assertThat(body.get(0).get("priorityRank").asInt()).isEqualTo(1);
+    assertThat(body.get(1).get("host").asString()).isEqualTo("h3");
+    assertThat(body.get(2).get("priorityRank").isNull()).isTrue();
+    assertThat(body.get(2).get("detected").isNull()).isTrue();
+    assertThat(get("/scenarios/00000000-0000-0000-0000-000000000000/findings").statusCode())
+        .isEqualTo(404);
+  }
+
+  @Test
   void getScenarioTemplatesListsTheLinuxBasicChain() throws Exception {
     HttpResponse<String> response = get("/scenario-templates");
 
@@ -165,9 +198,10 @@ class ScenarioApiTest {
     JsonNode template = jsonMapper.readTree(response.body()).get(0);
     assertThat(template.get("id").asString()).isEqualTo("linux-basic-v1");
     JsonNode steps = template.get("steps");
-    assertThat(steps.size()).isEqualTo(3);
-    assertThat(steps.get(2).get("technique").asString()).isEqualTo("T1053.003");
-    assertThat(steps.get(2).get("cleanup").asBoolean()).isTrue();
+    assertThat(steps.size()).isEqualTo(4);
+    assertThat(steps.get(2).get("technique").asString()).isEqualTo("T1078");
+    assertThat(steps.get(3).get("technique").asString()).isEqualTo("T1053.003");
+    assertThat(steps.get(3).get("cleanup").asBoolean()).isTrue();
   }
 
   @Test

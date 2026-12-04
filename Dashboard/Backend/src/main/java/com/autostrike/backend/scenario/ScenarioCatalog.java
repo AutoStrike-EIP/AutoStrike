@@ -20,8 +20,9 @@ public class ScenarioCatalog {
           new ScenarioTemplate(
               LINUX_BASIC_V1,
               "Linux basique (v1)",
-              "Reconnaissance locale, identifiants en clair puis persistance par cron, depuis un"
-                  + " compte utilisateur non-root. Lecture seule ou réversible.",
+              "Reconnaissance locale, identifiants en clair, connexion avec l'identifiant trouvé puis"
+                  + " persistance par cron, depuis un compte utilisateur non-root. Lecture seule ou"
+                  + " réversible.",
               "non-destructive",
               List.of(
                   new Step(
@@ -40,13 +41,22 @@ public class ScenarioCatalog {
                       "grep_credentials_in_files",
                       1,
                       false),
+                  // ADR-005 : seule l'exploitation de l'identifiant trouvé prouve la réussite.
                   new Step(
                       3,
+                      "Credential Access",
+                      "T1078",
+                      "Valid Accounts",
+                      "authenticate_with_found_credentials",
+                      2,
+                      false),
+                  new Step(
+                      4,
                       "Persistence",
                       "T1053.003",
                       "Scheduled Task/Job: Cron",
                       "cron_persistence_test",
-                      2,
+                      3,
                       true))));
 
   public List<ScenarioTemplate> findAll() {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -10,6 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { LaunchScenarioForm } from "@/components/launch-scenario-form";
+import { PriorityList } from "@/components/priority-list";
+import { useFindings } from "@/hooks/use-findings";
 import { useBackendSocket } from "@/hooks/use-backend-socket";
 import { useScenarioTemplates } from "@/hooks/use-scenario-templates";
 import type { ScenarioResult, ScenarioStatus } from "@/lib/types";
@@ -64,6 +68,12 @@ export default function Home() {
   const { scenarios, status, launchScenario, launchError } =
     useBackendSocket();
   const templates = useScenarioTemplates();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = scenarios.find((s) => s.id === selectedId) ?? null;
+  const { findings, error: findingsError } = useFindings(
+    selected?.id ?? null,
+    selected?.updatedAt ?? null,
+  );
 
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-6 p-8">
@@ -98,7 +108,12 @@ export default function Home() {
             </TableRow>
           ) : (
             scenarios.map((scenario) => (
-              <TableRow key={scenario.id}>
+              <TableRow
+                key={scenario.id}
+                onClick={() => setSelectedId(scenario.id)}
+                className="cursor-pointer"
+                data-state={scenario.id === selectedId ? "selected" : undefined}
+              >
                 <TableCell>{scenario.name}</TableCell>
                 <TableCell>{describeTargets(scenario)}</TableCell>
                 <TableCell>
@@ -114,6 +129,10 @@ export default function Home() {
           )}
         </TableBody>
       </Table>
+
+      {selected && (
+        <PriorityList scenario={selected} findings={findings} error={findingsError} />
+      )}
     </main>
   );
 }

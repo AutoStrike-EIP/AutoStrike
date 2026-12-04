@@ -5,6 +5,7 @@ import { API_URL, WS_URL } from "@/lib/config";
 import type {
   BackendSocketEvent,
   ConnectionStatus,
+  LaunchError,
   LaunchScenarioRequest,
   ScenarioResult,
 } from "@/lib/types";
@@ -22,7 +23,7 @@ const RECONNECT_DELAYS_MS = [1000, 2000, 5000, 10000, 15000];
 export function useBackendSocket() {
   const [scenarios, setScenarios] = useState<ScenarioResult[]>([]);
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
-  const [launchError, setLaunchError] = useState<string | null>(null);
+  const [launchError, setLaunchError] = useState<LaunchError | null>(null);
 
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectAttemptRef = useRef(0);
@@ -125,11 +126,11 @@ export function useBackendSocket() {
           body: JSON.stringify(request),
         });
       } catch {
-        setLaunchError("Impossible de contacter le back-end.");
+        setLaunchError("network");
         return false;
       }
       if (!res.ok) {
-        setLaunchError(launchErrorMessage(res.status));
+        setLaunchError(res.status);
         return false;
       }
       upsertScenario((await res.json()) as ScenarioResult);
@@ -139,15 +140,4 @@ export function useBackendSocket() {
   );
 
   return { scenarios, status, launchScenario, launchError };
-}
-
-function launchErrorMessage(status: number): string {
-  switch (status) {
-    case 400:
-      return "Requête refusée : vérifiez le modèle et les hôtes cibles.";
-    case 503:
-      return "Le message broker est injoignable : le scénario est enregistré en échec.";
-    default:
-      return `Erreur du back-end (HTTP ${status}).`;
-  }
 }

@@ -1,0 +1,66 @@
+{
+  "header": {
+    "connection": {
+      "connected": "Back-end connecté",
+      "connecting": "Connexion en cours…",
+      "disconnected": "Back-end déconnecté"
+    },
+    "toggleTheme": "Basculer le thème clair ou sombre",
+    "switchLocale": "Switch to English"
+  },
+  "status": {
+    "CREATED": "Créé",
+    "RUNNING": "En cours",
+    "SUCCESS": "Succès",
+    "FAILED": "Échec"
+  },
+  "scenarios": {
+    "title": "Scénarios",
+    "name": "Nom",
+    "targets": "Cibles",
+    "status": "Statut",
+    "updatedAt": "Mis à jour",
+    "empty": "Aucun scénario pour le moment. Lancez-en un ci-dessus.",
+    "targetSummary": "{count, plural, one {# hôte} other {# hôtes}}{production, plural, =0 {} other {, dont # en production}}",
+    "noSelection": "Les 5 failles à corriger en premier s'afficheront ici dès qu'un scénario aura des résultats."
+  },
+  "launch": {
+    "title": "Lancer un scénario",
+    "loading": "Chargement des scénarios…",
+    "templatesError": "Impossible de charger les scénarios disponibles : le back-end est injoignable.",
+    "template": "Scénario",
+    "name": "Nom (facultatif)",
+    "hosts": "Hôtes cibles",
+    "host": "Hôte {index}",
+    "hostPlaceholder": "10.0.0.12 ou srv-web.local",
+    "criticality": "Criticité de l'hôte {index}",
+    "PRODUCTION": "Production",
+    "TEST": "Test",
+    "removeHost": "Retirer l'hôte {index}",
+    "addHost": "Ajouter un hôte",
+    "submit": "Lancer le scénario",
+    "submitting": "Lancement…",
+    "error": {
+      "network": "Impossible de contacter le back-end.",
+      "400": "Requête refusée : vérifiez le modèle et les hôtes cibles.",
+      "503": "Le message broker est injoignable : le scénario est enregistré en échec.",
+      "other": "Erreur du back-end (HTTP {status})."
+    }
+  },
+  "priority": {
+    "title": "À corriger en premier",
+    "loadError": "Impossible de charger les résultats.",
+    "empty": "Pas encore de résultat pour ce scénario.",
+    "nothingToFix": "Aucune attaque n'a réussi sans être vue par la défense : rien à corriger en priorité.",
+    "details": "Détail : {count, plural, one {# autre résultat} other {# autres résultats}}",
+    "host": "Hôte",
+    "technique": "Technique",
+    "verdict": "Verdict",
+    "verdicts": {
+      "notRun": "Échouée / non jouée",
+      "unknown": "Détection à vérifier",
+      "detected": "Vue par la défense",
+      "invisible": "Réussie et invisible"
+    }
+  }
+}

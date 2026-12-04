@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -14,18 +15,12 @@ import {
 } from "@/components/ui/table";
 import { LaunchScenarioForm } from "@/components/launch-scenario-form";
 import { PriorityList } from "@/components/priority-list";
+import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useFindings } from "@/hooks/use-findings";
 import { useBackendSocket } from "@/hooks/use-backend-socket";
 import { useScenarioTemplates } from "@/hooks/use-scenario-templates";
-import type { ScenarioResult, ScenarioStatus } from "@/lib/types";
-
-const STATUS_LABEL: Record<ScenarioStatus, string> = {
-  CREATED: "Créé",
-  RUNNING: "En cours",
-  SUCCESS: "Succès",
-  FAILED: "Échec",
-};
+import type { ScenarioStatus } from "@/lib/types";
 
 const STATUS_VARIANT: Record<
   ScenarioStatus,
@@ -42,31 +37,19 @@ function ConnectionBadge({
 }: {
   status: "connecting" | "connected" | "disconnected";
 }) {
-  const label =
-    status === "connected"
-      ? "Back-end connecté"
-      : status === "connecting"
-        ? "Connexion en cours…"
-        : "Back-end déconnecté";
+  const t = useTranslations("header.connection");
   const variant =
     status === "connected"
       ? "default"
       : status === "connecting"
         ? "secondary"
         : "destructive";
-  return <Badge variant={variant}>{label}</Badge>;
-}
-
-/** Ex. « 3 hôtes, dont 1 en production ». */
-function describeTargets({ targets }: ScenarioResult): string {
-  const production = targets.filter((t) => t.criticality === "PRODUCTION");
-  const hosts = targets.length === 1 ? "1 hôte" : `${targets.length} hôtes`;
-  return production.length === 0
-    ? hosts
-    : `${hosts}, dont ${production.length} en production`;
+  return <Badge variant={variant}>{t(status)}</Badge>;
 }
 
 export default function Home() {
+  const t = useTranslations();
+  const locale = useLocale();
   const { scenarios, status, launchScenario, launchError } =
     useBackendSocket();
   const templates = useScenarioTemplates();
@@ -82,7 +65,7 @@ export default function Home() {
   return (
     <div className="flex min-h-full flex-col">
       <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Image src="/logo.svg" alt="" width={36} height={36} priority />
             <h1 className="text-xl font-semibold tracking-tight">
@@ -91,6 +74,7 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-2">
             <ConnectionBadge status={status} />
+            <LocaleSwitcher />
             <ThemeToggle />
           </div>
         </div>
@@ -107,21 +91,21 @@ export default function Home() {
           />
 
           <section className="rounded-xl border bg-card p-4">
-            <h2 className="mb-2 text-base font-medium">Scénarios</h2>
+            <h2 className="mb-2 text-base font-medium">{t("scenarios.title")}</h2>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Nom</TableHead>
-                  <TableHead>Cibles</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead className="hidden 2xl:table-cell">Mis à jour</TableHead>
+                  <TableHead>{t("scenarios.name")}</TableHead>
+                  <TableHead>{t("scenarios.targets")}</TableHead>
+                  <TableHead>{t("scenarios.status")}</TableHead>
+                  <TableHead className="hidden 2xl:table-cell">{t("scenarios.updatedAt")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {scenarios.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={4} className="py-6 text-center text-muted-foreground">
-                      Aucun scénario pour le moment. Lancez-en un ci-dessus.
+                      {t("scenarios.empty")}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -143,18 +127,21 @@ export default function Home() {
                         </button>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {describeTargets(scenario)}
+                        {t("scenarios.targetSummary", {
+                          count: scenario.targets.length,
+                          production: scenario.targets.filter((h) => h.criticality === "PRODUCTION").length,
+                        })}
                       </TableCell>
                       <TableCell>
                         <Badge
                           variant={STATUS_VARIANT[scenario.status]}
                           className={scenario.status === "RUNNING" ? "motion-safe:animate-pulse" : undefined}
                         >
-                          {STATUS_LABEL[scenario.status]}
+                          {t(`status.${scenario.status}`)}
                         </Badge>
                       </TableCell>
                       <TableCell className="hidden text-muted-foreground 2xl:table-cell">
-                        {new Date(scenario.updatedAt).toLocaleString("fr-FR")}
+                        {new Date(scenario.updatedAt).toLocaleString(locale)}
                       </TableCell>
                     </TableRow>
                   ))
@@ -169,7 +156,7 @@ export default function Home() {
             <PriorityList scenario={selected} findings={findings} error={findingsError} />
           ) : (
             <section className="rounded-xl border border-dashed bg-accent/50 p-8 text-center text-sm text-muted-foreground">
-              Les 5 failles à corriger en premier s&apos;afficheront ici dès qu&apos;un scénario aura des résultats.
+              {t("scenarios.noSelection")}
             </section>
           )}
         </div>

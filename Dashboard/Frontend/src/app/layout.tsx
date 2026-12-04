@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LocaleProvider } from "@/i18n/locale-provider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,17 +9,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning : le script ci-dessous ajoute la classe `dark` avant React.
+    // suppressHydrationWarning : le script ci-dessous pose la classe `dark` et la langue avant React.
     <html lang="fr" className="h-full antialiased" suppressHydrationWarning>
       <head>
-        {/* Applique le thème choisi avant le premier rendu, pour éviter un flash en clair. */}
+        {/* Thème et langue choisis appliqués avant le premier rendu (pas de flash). Langue par défaut : celle du navigateur. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")`,
+            __html: `var d=document.documentElement;if(localStorage.getItem("theme")==="dark")d.classList.add("dark");d.lang=localStorage.getItem("locale")||(navigator.language.startsWith("fr")?"fr":"en")`,
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <LocaleProvider>{children}</LocaleProvider>
+      </body>
     </html>
   );
 }

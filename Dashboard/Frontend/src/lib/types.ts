@@ -75,3 +75,6 @@ export interface Finding {
   priorityRank: number | null;
   executedAt: string;
 }
+
+/** Échec d'un lancement : back-end injoignable, ou code HTTP renvoyé. Le texte est traduit à l'affichage. */
+export type LaunchError = "network" | number;

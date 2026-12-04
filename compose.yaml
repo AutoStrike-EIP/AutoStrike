@@ -1,5 +1,7 @@
 # Lance toute la stack AutoStrike en local :
 #   docker compose up --build
+# Démo sans le serveur Rust (agents simulés) :
+#   docker compose --profile demo up --build
 # Dashboard : http://localhost:3000 · API : http://localhost:3001 · RabbitMQ : http://localhost:15672 (guest/guest)
 #
 # Identifiants de développement uniquement. Réglages par machine (miroirs, etc.) : voir .env.example.
@@ -48,3 +50,18 @@ services:
       - "3000:3000"
     depends_on:
       - backend
+
+  # Démo uniquement : tient le rôle du Task Manager et des agents, résultats tirés au sort.
+  simulator:
+    profiles: [demo]
+    build:
+      context: Demo/simulator
+    container_name: autostrike-simulator
+    environment:
+      DATABASE_URL: postgres://autostrike:autostrike@postgres:5432/autostrike
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy

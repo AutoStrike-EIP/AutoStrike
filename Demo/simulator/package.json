@@ -1,0 +1,13 @@
+{
+  "name": "autostrike-demo-simulator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node simulator.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "amqplib": "^2.4.3",
+    "pg": "^8.23.1"
+  }
+}

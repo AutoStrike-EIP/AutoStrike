@@ -19,7 +19,7 @@ Un même hôte donne toujours les mêmes résultats : la démo se répète à l'
 
 ## Règles du simulateur
 
-- Une étape n'est jouée que si celle dont elle dépend a réussi sur cet hôte.
+- Une étape n'est jouée que si celle dont elle dépend a réussi sur cet hôte ; sinon elle est enregistrée en `BLOCKED` (et celles qui en dépendent aussi).
 - Verdict de détection : 10 % inconnu (SIEM injoignable, ne passe jamais le gate, ADR-004).
 - Gate : réussi **et** non détecté. Tri : étape la plus profonde, puis production avant test.
 

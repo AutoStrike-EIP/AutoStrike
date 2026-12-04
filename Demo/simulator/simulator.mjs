@@ -51,11 +51,12 @@ async function run(channel, campaign) {
   const findings = [];
   for (const task of [...campaign.tasks].sort((a, b) => a.order - b.order)) {
     for (const { host, criticality } of campaign.target_hosts) {
-      // Étape non jouée si celle dont elle dépend a échoué sur cet hôte.
+      // Étape non jouée (BLOCKED) si celle dont elle dépend n'a pas réussi sur cet hôte.
       const parent = findings.find((f) => f.stepOrder === task.depends_on && f.host === host);
-      if (task.depends_on && parent?.executionStatus !== "SUCCESS") continue;
-      await sleep(STEP_DELAY_MS);
-      const finding = { stepOrder: task.order, host, criticality, ...play(task, host) };
+      const blocked = task.depends_on && parent?.executionStatus !== "SUCCESS";
+      if (!blocked) await sleep(STEP_DELAY_MS);
+      const result = blocked ? { executionStatus: "BLOCKED", detected: null } : play(task, host);
+      const finding = { stepOrder: task.order, host, criticality, ...result };
       findings.push(finding);
       await db.query(
         `INSERT INTO findings (id, campaign_id, step_order, technique, tactic, host,

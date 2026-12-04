@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -13,19 +14,19 @@ import {
 import type { Finding, ScenarioResult } from "@/lib/types";
 
 type Verdict = {
-  label: string;
+  label: "notRun" | "unknown" | "detected" | "invisible";
   variant: "destructive" | "warning" | "outline";
 };
 
 /** Verdict lisible par un généraliste IT, aligné sur le gate (ADR-001, ADR-004). */
 function verdict(finding: Finding): Verdict {
   if (finding.executionStatus !== "SUCCESS")
-    return { label: "Échouée / non jouée", variant: "outline" };
+    return { label: "notRun", variant: "outline" };
   if (finding.detected === null)
-    return { label: "Détection à vérifier", variant: "warning" };
+    return { label: "unknown", variant: "warning" };
   return finding.detected
-    ? { label: "Vue par la défense", variant: "outline" }
-    : { label: "Réussie et invisible", variant: "destructive" };
+    ? { label: "detected", variant: "outline" }
+    : { label: "invisible", variant: "destructive" };
 }
 
 /** Les 5 lignes à corriger en premier (ADR-006), puis le détail complet. */
@@ -38,6 +39,7 @@ export function PriorityList({
   findings: Finding[];
   error: boolean;
 }) {
+  const t = useTranslations("priority");
   const reduceMotion = useReducedMotion();
   const top = findings.filter((f) => f.priorityRank !== null);
   const rest = findings.filter((f) => f.priorityRank === null);
@@ -45,24 +47,23 @@ export function PriorityList({
   return (
     <section className="flex flex-col gap-4 rounded-xl border bg-card p-4 sm:p-5">
       <div>
-        <h2 className="text-base font-medium">À corriger en premier</h2>
+        <h2 className="text-base font-medium">{t("title")}</h2>
         <p className="text-sm text-muted-foreground">{scenario.name}</p>
       </div>
 
       {error && (
         <p className="text-sm text-destructive" role="alert">
-          Impossible de charger les résultats.
+          {t("loadError")}
         </p>
       )}
       {!error && findings.length === 0 && (
         <p className="rounded-lg bg-accent/50 p-4 text-sm text-muted-foreground">
-          Pas encore de résultat pour ce scénario.
+          {t("empty")}
         </p>
       )}
       {findings.length > 0 && top.length === 0 && (
         <p className="rounded-lg bg-accent/50 p-4 text-sm">
-          Aucune attaque n&apos;a réussi sans être vue par la défense : rien à
-          corriger en priorité.
+          {t("nothingToFix")}
         </p>
       )}
 
@@ -89,7 +90,7 @@ export function PriorityList({
                     <span className="font-mono">{f.technique}</span> · {f.tactic}
                   </span>
                 </div>
-                <Badge variant={v.variant}>{v.label}</Badge>
+                <Badge variant={v.variant}>{t(`verdicts.${v.label}`)}</Badge>
               </motion.li>
             );
           })}
@@ -99,14 +100,14 @@ export function PriorityList({
       {rest.length > 0 && (
         <details className="group">
           <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
-            Détail : {rest.length} autres résultats
+            {t("details", { count: rest.length })}
           </summary>
           <Table className="mt-2">
             <TableHeader>
               <TableRow>
-                <TableHead>Hôte</TableHead>
-                <TableHead>Technique</TableHead>
-                <TableHead>Verdict</TableHead>
+                <TableHead>{t("host")}</TableHead>
+                <TableHead>{t("technique")}</TableHead>
+                <TableHead>{t("verdict")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -120,7 +121,7 @@ export function PriorityList({
                       <span className="text-muted-foreground">· {f.tactic}</span>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={v.variant}>{v.label}</Badge>
+                      <Badge variant={v.variant}>{t(`verdicts.${v.label}`)}</Badge>
                     </TableCell>
                   </TableRow>
                 );

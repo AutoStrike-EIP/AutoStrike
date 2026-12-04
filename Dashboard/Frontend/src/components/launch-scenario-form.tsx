@@ -2,9 +2,11 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import type {
   HostCriticality,
+  LaunchError,
   LaunchScenarioRequest,
   ScenarioTemplate,
 } from "@/lib/types";
@@ -26,7 +28,7 @@ interface LaunchScenarioFormProps {
   templates: ScenarioTemplate[];
   templatesLoading: boolean;
   templatesError: boolean;
-  launchError: string | null;
+  launchError: LaunchError | null;
   onLaunch: (request: LaunchScenarioRequest) => Promise<boolean>;
 }
 
@@ -43,6 +45,7 @@ export function LaunchScenarioForm({
   launchError,
   onLaunch,
 }: LaunchScenarioFormProps) {
+  const t = useTranslations("launch");
   const ids = useId();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -81,17 +84,12 @@ export function LaunchScenarioForm({
 
   if (templatesLoading) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Chargement des scénarios…
-      </p>
+      <p className="text-sm text-muted-foreground">{t("loading")}</p>
     );
   }
   if (templatesError || template === null) {
     return (
-      <p className="text-sm text-destructive">
-        Impossible de charger les scénarios disponibles : le back-end est
-        injoignable.
-      </p>
+      <p className="text-sm text-destructive">{t("templatesError")}</p>
     );
   }
 
@@ -100,11 +98,11 @@ export function LaunchScenarioForm({
       onSubmit={handleSubmit}
       className="flex flex-col gap-4 rounded-xl border bg-card p-4"
     >
-      <h2 className="text-base font-medium">Lancer un scénario</h2>
+      <h2 className="text-base font-medium">{t("title")}</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm" htmlFor={`${ids}-template`}>
-          Scénario
+          {t("template")}
           <select
             id={`${ids}-template`}
             className={FIELD_CLASS}
@@ -119,7 +117,7 @@ export function LaunchScenarioForm({
           </select>
         </label>
         <label className="flex flex-col gap-1.5 text-sm" htmlFor={`${ids}-name`}>
-          Nom (facultatif)
+          {t("name")}
           <input
             id={`${ids}-name`}
             className={FIELD_CLASS}
@@ -145,23 +143,23 @@ export function LaunchScenarioForm({
       </div>
 
       <fieldset className="flex min-w-0 flex-col gap-2">
-        <legend className="mb-1.5 text-sm">Hôtes cibles</legend>
+        <legend className="mb-1.5 text-sm">{t("hosts")}</legend>
         {targets.map((row, index) => {
           const invalid =
             row.host.trim() !== "" && !HOST_PATTERN.test(row.host.trim());
           return (
             <div key={row.key} className="flex items-center gap-2">
               <input
-                aria-label={`Hôte ${index + 1}`}
+                aria-label={t("host", { index: index + 1 })}
                 aria-invalid={invalid}
                 className={`${FIELD_CLASS} min-w-0 flex-1 font-mono`}
                 value={row.host}
                 maxLength={255}
-                placeholder="10.0.0.12 ou srv-web.local"
+                placeholder={t("hostPlaceholder")}
                 onChange={(e) => updateTarget(row.key, { host: e.target.value })}
               />
               <select
-                aria-label={`Criticité de l'hôte ${index + 1}`}
+                aria-label={t("criticality", { index: index + 1 })}
                 className={FIELD_CLASS}
                 value={row.criticality}
                 onChange={(e) =>
@@ -170,14 +168,14 @@ export function LaunchScenarioForm({
                   })
                 }
               >
-                <option value="PRODUCTION">Production</option>
-                <option value="TEST">Test</option>
+                <option value="PRODUCTION">{t("PRODUCTION")}</option>
+                <option value="TEST">{t("TEST")}</option>
               </select>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label={`Retirer l'hôte ${index + 1}`}
+                aria-label={t("removeHost", { index: index + 1 })}
                 disabled={targets.length === 1}
                 onClick={() =>
                   setTargets((rows) => rows.filter((r) => r.key !== row.key))
@@ -197,17 +195,19 @@ export function LaunchScenarioForm({
           onClick={() => setTargets((rows) => [...rows, newRow()])}
         >
           <Plus />
-          Ajouter un hôte
+          {t("addHost")}
         </Button>
       </fieldset>
 
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={!canLaunch}>
-          {launching ? "Lancement…" : "Lancer le scénario"}
+          {launching ? t("submitting") : t("submit")}
         </Button>
         {launchError && (
           <p className="text-sm text-destructive" role="alert">
-            {launchError}
+            {launchError === "network" || launchError === 400 || launchError === 503
+              ? t(`error.${launchError}`)
+              : t("error.other", { status: launchError })}
           </p>
         )}
       </div>

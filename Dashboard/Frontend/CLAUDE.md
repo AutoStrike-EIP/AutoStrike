@@ -15,8 +15,17 @@ Next.js (App Router) + TypeScript + Tailwind v4 + shadcn, style `base-nova`. Ces
   - couleurs via les variables du thème ;
   - `cn` de `@/lib/utils` ;
   - icônes `lucide-react` ;
-  - textes en français.
+  - textes dans les fichiers de traduction (voir « Langues »).
 - `src/components/ui/` : composants shadcn génériques. `src/components/` : composants métier AutoStrike (ex. `priority-list.tsx`).
+
+## Langues (français, anglais)
+
+- **Aucun texte affiché en dur dans un composant** : tout passe par `next-intl` (`const t = useTranslations("section")`, puis `t("cle")`), aria-label et placeholder compris.
+- Textes dans `src/i18n/messages/fr.json` (référence) et `en.json`. Une clé ajoutée en français et oubliée en anglais casse `tsc`, une clé mal tapée dans `t("...")` aussi.
+- Pluriels et variables en syntaxe ICU : `"{count, plural, one {# hôte} other {# hôtes}}"`. Pas de concaténation de morceaux de phrase.
+- Dates et nombres formatés avec la langue active (`useLocale()`), jamais `"fr-FR"` en dur.
+- Langue par défaut : celle du navigateur ; le choix de l'utilisateur est gardé dans localStorage (`src/i18n/locale-provider.tsx`).
+- Les textes renvoyés par le Back-end (nom et description des scénarios) ne sont pas traduits côté front.
 
 ## Couleurs et thème
 

@@ -25,7 +25,12 @@ Next.js (App Router) + TypeScript + Tailwind v4 + shadcn, style `base-nova`. Ces
 - **Lisibilité (WCAG AA) :** texte ≥ 4,5:1, éléments graphiques ≥ 3:1. Toutes les paires du thème actuel ont été vérifiées par calcul, en clair comme en sombre.
   - Le **rose clair ne doit jamais servir de couleur de texte sur fond clair** (1,6:1) : fonds, bordures, décor uniquement.
   - En mode sombre, il est lisible comme texte (12:1).
-- Toute nouvelle couleur passe le même contrôle avant d'entrer dans le thème.
+- **Sens des couleurs :**
+  - violet = actions et élément actif ;
+  - rouge plein (`destructive`) = à corriger (« Réussie et invisible ») ou échec ;
+  - ambre (`warning`) = à vérifier ;
+  - gris (`outline`) = rien à faire.
+- Toute nouvelle couleur passe le même contrôle avant d'entrer dans le thème. Un texte coloré sur un fond de la même couleur en transparence (ex. `bg-destructive/10 text-destructive`) ne passe souvent pas en clair : préférer un fond plein.
 
 ## Animations
 
@@ -36,6 +41,7 @@ Next.js (App Router) + TypeScript + Tailwind v4 + shadcn, style `base-nova`. Ces
 ## Responsive et accessibilité
 
 - Mobile d'abord : classes de base pour le mobile, puis `sm:` / `md:` / `lg:`. Les tableaux larges défilent horizontalement plutôt que de casser la page.
+- Une grille ou un `fieldset` qui déborde sur mobile : `grid-cols-[minmax(0,1fr)]` ou `min-w-0`.
 - Tout élément cliquable est un vrai `button` ou un vrai lien, atteignable au clavier, avec un focus visible (`focus-visible:ring`).
 - Images décoratives : `alt=""`. Images porteuses d'information : un `alt` descriptif.
 

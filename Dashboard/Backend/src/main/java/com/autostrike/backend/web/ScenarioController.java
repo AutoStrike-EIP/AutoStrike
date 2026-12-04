@@ -1,6 +1,7 @@
 package com.autostrike.backend.web;
 
 import com.autostrike.backend.campaign.CampaignService;
+import com.autostrike.backend.finding.FindingRepository;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -19,9 +20,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class ScenarioController {
 
   private final CampaignService campaigns;
+  private final FindingRepository findings;
 
-  public ScenarioController(CampaignService campaigns) {
+  public ScenarioController(CampaignService campaigns, FindingRepository findings) {
     this.campaigns = campaigns;
+    this.findings = findings;
   }
 
   /**
@@ -39,6 +42,15 @@ public class ScenarioController {
         .findById(id)
         .map(ScenarioResponse::from)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+  }
+
+  /** Résultats de la campagne : la liste priorisée (rang 1 à 5) en tête, puis le détail. */
+  @GetMapping("/{id}/findings")
+  public List<FindingResponse> findings(@PathVariable UUID id) {
+    if (campaigns.findById(id).isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+    return findings.findForCampaign(id).stream().map(FindingResponse::from).toList();
   }
 
   @PostMapping

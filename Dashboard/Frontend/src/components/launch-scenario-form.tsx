@@ -98,9 +98,9 @@ export function LaunchScenarioForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-4 rounded-xl border p-4"
+      className="flex flex-col gap-4 rounded-xl border bg-card p-4"
     >
-      <h2 className="text-lg font-medium">Lancer un scénario</h2>
+      <h2 className="text-base font-medium">Lancer un scénario</h2>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1.5 text-sm" htmlFor={`${ids}-template`}>
@@ -144,7 +144,7 @@ export function LaunchScenarioForm({
         </ol>
       </div>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-1.5 text-sm">Hôtes cibles</legend>
         {targets.map((row, index) => {
           const invalid =

@@ -1,4 +1,4 @@
-# AutoStrike — Back-end
+# AutoStrike : Back-end
 
 API REST + WebSocket entre le Dashboard, PostgreSQL et RabbitMQ (ticket #14).
 Spring Boot 4 + Java 21. Voir `docs/ARCHITECTURE.md` pour la vue d'ensemble.
@@ -15,7 +15,7 @@ Maven n'a pas besoin d'être installé : le wrapper `./mvnw` s'en charge.
 ```bash
 ./mvnw spring-boot:run   # lance le serveur sur http://localhost:3001
 ./mvnw verify            # compile + tests (ni PostgreSQL ni RabbitMQ requis)
-./mvnw spotless:check    # linter — à lancer avant toute PR
+./mvnw spotless:check    # linter, à lancer avant toute PR
 ./mvnw spotless:apply    # corrige le formatage
 ```
 

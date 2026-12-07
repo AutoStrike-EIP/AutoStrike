@@ -1,4 +1,4 @@
-# AutoStrike — Frontend
+# AutoStrike : Frontend
 
 Interface web d'AutoStrike (Next.js + TypeScript + Tailwind + shadcn/ui).
 
@@ -7,7 +7,7 @@ Interface web d'AutoStrike (Next.js + TypeScript + Tailwind + shadcn/ui).
 ```bash
 npm install     # registre npm via le miroir de .npmrc
 npm run dev     # http://localhost:3000
-npm run lint    # linter — à lancer avant toute PR
+npm run lint    # linter, à lancer avant toute PR
 npm run build
 ```
 

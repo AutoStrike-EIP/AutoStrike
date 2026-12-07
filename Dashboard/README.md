@@ -1,4 +1,4 @@
-# AutoStrike — Dashboard
+# AutoStrike : Dashboard
 
 Tout ce qui sert l'interface web d'AutoStrike, regroupé au même endroit :
 

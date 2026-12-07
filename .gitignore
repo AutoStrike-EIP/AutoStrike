@@ -1,2 +1,7 @@
 .idea/
 .env
+
+# Fichiers destinés aux outils IA : jamais versionnés
+CLAUDE.md
+CLAUDE.local.md
+.claude/

@@ -1,4 +1,4 @@
-# AutoStrike — Base de données
+# AutoStrike : Base de données
 
 PostgreSQL : stockage permanent des utilisateurs, campagnes, tâches et rapports
 (voir `docs/ARCHITECTURE.md`).

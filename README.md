@@ -66,11 +66,11 @@ Le Task Manager et le Task Transmitter (Rust, `Server/`) ne sont pas encore dans
 ```text
 .
 ├── Dashboard/
-│   ├── Frontend/    # Next.js — interface web
-│   ├── Backend/     # Spring Boot — API REST + WebSocket
+│   ├── Frontend/    # Next.js : interface web
+│   ├── Backend/     # Spring Boot : API REST + WebSocket
 │   └── Database/    # PostgreSQL local, notes de schéma
-├── Server/          # Rust — Task Manager, Task Transmitter
-├── Agent/           # Rust — agent déployé sur les cibles
+├── Server/          # Rust : Task Manager, Task Transmitter
+├── Agent/           # Rust : agent déployé sur les cibles
 ├── docs/            # Architecture et décisions techniques
 └── compose.yaml     # Lance toute la stack
 ```
